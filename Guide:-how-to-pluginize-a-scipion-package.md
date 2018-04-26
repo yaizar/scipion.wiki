@@ -63,9 +63,9 @@ Table of Contents
         ```
     * We need the `requests` pip module, and it is only installed by default from the pluginization branch of Scipion,
     so it is possible that you don't have it.
-    ```bash
-    $scipion_home/scipion install requests --no-xmipp
-    ```   
+        ```bash
+        $scipion_home/scipion install requests --no-xmipp
+        ```   
     
 
 
