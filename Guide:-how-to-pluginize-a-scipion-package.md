@@ -5,6 +5,25 @@ This guide uses the package
 to describe the steps to migrate a package to a pip-based plugin. 
 It is assumed that you have a working version of Scipion installed.
 
+Table of Contents
+=================
+
+* [0. Before you start](#0-before-you-start)
+* [1. Adding plugin.py file](#1-adding-pluginpy-file)
+    * [1.1 Environment Variables](#11-environment-variables)
+    * [1.2 Installation of plugin binaries](#12-installation-of-plugin-binaries)
+     
+* [2. Installing as pip module](#2-installing-as-pip-module)
+    * [2.1 Create pip distribution](#21-create-pip-distribution)
+    * [2.2 Packaging and installing via pip locally (development mode)](#22-packaging-and-installing-via-pip-locally-development-mode)
+        * [2.2.1 Remove previous installation of the package from Scipion](#221-remove-previous-installation-of-the-package-from-scipion)
+        * [2.2.2 Download json with list of plugins](#222-download-json-with-list-of-plugins)
+        * [2.2.3 Install plugin](#223-install-plugin)
+    * [2.3 Create and upload distribution](#23-create-and-upload-distribution)
+    * [2.4 Install from pip](#24-install-from-pip)
+
+
+
 # 0. Before you start
 
 * #### Communicate! :-)
@@ -388,34 +407,33 @@ scipion_grigoriefflab
     detailed comments.
     **`setup.py`**:
     ```python
-    
     # Always prefer setuptools over distutils
-from setuptools import setup, find_packages
-# To use a consistent encoding
-from codecs import open
-from os import path
-
-here = path.abspath(path.dirname(__file__))
-
-# Get the long description from the README file
-with open(path.join(here, 'README.rst'), encoding='utf-8') as f:
-    long_description = f.read()
-
-setup(
-    name='scipion_grigoriefflab',  # Required
-    version='1.0a',  # Required
-    description='A python wrapper to use Ctffind, Unblur & others in Scipion',  # Required
-    long_description=long_description,  # Optional
-    url='https://github.com/yaizar/scipion_grigoriefflab',  # Optional
-    author='Probably Gregory',  # Optional
-    author_email='some@human.com',  # Optional
-    keywords='scipion cryoem imageprocessing scipion-1.2',  # Optional
-    packages=find_packages(),
-    package_data={  #!!!!!! Required if we have a logo!!!!!
-       'grigoriefflab': ['brandeis_logo.png'],
-    }
-
-)
+    from setuptools import setup, find_packages
+    # To use a consistent encoding
+    from codecs import open
+    from os import path
+    
+    here = path.abspath(path.dirname(__file__))
+    
+    # Get the long description from the README file
+    with open(path.join(here, 'README.rst'), encoding='utf-8') as f:
+        long_description = f.read()
+    
+    setup(
+        name='scipion_grigoriefflab',  # Required
+        version='1.0a',  # Required
+        description='A python wrapper to use Ctffind, Unblur & others in Scipion',  # Required
+        long_description=long_description,  # Optional
+        url='https://github.com/yaizar/scipion_grigoriefflab',  # Optional
+        author='Probably Gregory',  # Optional
+        author_email='some@human.com',  # Optional
+        keywords='scipion cryoem imageprocessing scipion-1.2',  # Optional
+        packages=find_packages(),
+        package_data={  #!!!!!! Required if we have a logo!!!!!
+           'grigoriefflab': ['brandeis_logo.png'],
+        }
+    
+    )
     ```
     
 * **`CHANGES.txt`**,  **`MANIFEST.in`** and `.gitignore` (All optional):
