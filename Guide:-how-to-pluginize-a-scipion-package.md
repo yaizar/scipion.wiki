@@ -14,7 +14,7 @@ Table of Contents
     * [1.2 Installation of plugin binaries](#12-installation-of-plugin-binaries)
      
 * [2. Installing as pip module](#2-installing-as-pip-module)
-    * [2.1 Adding files](#2.1-adding-files)
+    * [2.1 Adding files](#21-adding-files)
     * [2.2 Packaging and installing via pip locally (development mode)](#22-packaging-and-installing-via-pip-locally-development-mode)
         * [2.2.1 Remove previous installation of the package from Scipion](#221-remove-previous-installation-of-the-package-from-scipion)
         * [2.2.2 Download json with list of plugins](#222-download-json-with-list-of-plugins)
