@@ -14,13 +14,14 @@ Table of Contents
     * [1.2 Installation of plugin binaries](#12-installation-of-plugin-binaries)
      
 * [2. Installing as pip module](#2-installing-as-pip-module)
-    * [2.1 Create pip distribution](#21-create-pip-distribution)
+    * [2.1 Adding files](#2.1-adding-files)
     * [2.2 Packaging and installing via pip locally (development mode)](#22-packaging-and-installing-via-pip-locally-development-mode)
         * [2.2.1 Remove previous installation of the package from Scipion](#221-remove-previous-installation-of-the-package-from-scipion)
         * [2.2.2 Download json with list of plugins](#222-download-json-with-list-of-plugins)
         * [2.2.3 Install plugin](#223-install-plugin)
     * [2.3 Create and upload distribution](#23-create-and-upload-distribution)
     * [2.4 Install from pip](#24-install-from-pip)
+* [3. Wrapping up](#3-wrapping-up)
 
 
 
@@ -377,7 +378,7 @@ Please note that for this step you need to have the protocol's binaries installe
     
 # 2. Installing as pip module
 
-### 2.1 Create pip distribution
+### 2.1 Adding files
 
 We'll explain below the steps followed to convert the package into a pip module that we can
  upload to pypi. Many of these steps are not scipion-specific, so it is recommended to check an external source (like 
@@ -466,6 +467,7 @@ scipion_grigoriefflab
     ```
 
 ### 2.2 Packaging and installing via pip locally (development mode)
+
 #### 2.2.1 Remove previous installation of the package from Scipion
 * Remove binaries
     ```bash
@@ -476,6 +478,16 @@ scipion_grigoriefflab
     rm $scipion_home/pyworkflow/em/packages/grigoriefflab
         
     ```
+* Launch scipion. Watch out for error messages that would indicate that other packages depend on our plugin. 
+If this happens, we have two choices: duplicating the code that originates the dependency (for example, if it is
+a script or a simple function), or specifying a pip
+[install requirement](https://packaging.python.org/tutorials/distributing-packages/#install-requires) 
+when we pluginize the dependent package. 
+    ```bash
+    $scipion_home/scipion last
+        
+    ```
+
 #### 2.2.2 Download json with list of plugins
 Scipion requests a json list of available plugins from `http://scipion.i2pc.es/getplugins` and uses metadata from pypi
  to filter which packages are available for the current Scipion version. Since we want to test our pip plugin before
@@ -594,3 +606,5 @@ To upload your distribution to pypi, you'll need to
     
     If the test passed, the plugin is ready to go :)
 
+# 3. Wrapping up
+To finish, we need to create a pull request to Scipion repo with the old package removed.
