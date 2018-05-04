@@ -4,6 +4,7 @@ This guide uses the package
 [grigoriefflab](https://github.com/I2PC/scipion/tree/v1.2/pyworkflow/em/packages/grigoriefflab)
 to describe the steps to migrate a package to a pip-based plugin. 
 It is assumed that you have a working version of Scipion installed.
+You can see the finished plugin [here](https://github.com/yaizar/scipion_grigoriefflab).
 
 Table of Contents
 =================
