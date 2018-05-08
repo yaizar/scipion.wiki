@@ -59,7 +59,7 @@ Table of Contents
         ln -s $plugin_home/grigoriefflab $scipion_home/pyworkflow/em/packages/grigoriefflab
         ```
     * If you don't have them, install the package's binaries. In the case of grigoriefflab there are many binaries,
-        but for the purpose of this guide we'll work with ctffind:
+        but for the purpose of this guide we'll work with ctffind4:
         ```bash
         $scipion_home/scipion install ctffind4 --no-xmipp
         ```
@@ -74,8 +74,8 @@ Table of Contents
 # 1. Adding plugin.py file
 
 The goal of this file is to isolate in the plugin three main aspects that are 
-currently handled by Scipion: environment variables, installation and the logo 
-(if there is one). `plugin.py` needs to be in the top level of our package, and in 
+currently handled by Scipion: environment variables, installation and data such as the logo and references 
+(if they exist). `plugin.py` needs to be in the top level of our package, and in 
 this case we will move the logo here too (and remove it from its 
 [original location](https://github.com/I2PC/scipion/blob/v1.2/pyworkflow/resources/brandeis_logo.png)).
 ```bash
@@ -165,12 +165,16 @@ from plugin import * # Import everything from plugin.py - we'll need things that
 CTFFIND3 = 'ctffind3.exe' # NOT a var in scipion.template. We do not need to move it.
 [. . .]
 ```
-
-Now we store them in a dict in **`plugin.py`**. Note how paths are now built using `os.path.join` and how we substitute
- `%(EM_ROOT)s` (used in `scipion.template`) with `os.environ['EM_ROOT']`:
+In  **`plugin.py`**, we'll create a class that inherits from Plugin. We store the variables that we just removed in 
+in a dict and pass it as the `configVars` parameter in the `__init__` function. Note how paths are now built using `os.path.join` and how we substitute
+ `%(EM_ROOT)s` (used in `scipion.template`) with `os.environ['EM_ROOT']`. We'll also pass the rest of the parameters to
+ the parent class:
 
 **`plugin.py`**:
 ``` python
+from pyworkflow.plugin import Plugin
+from bibtex import _bibtex  # Load bibtex dict with references
+
 import os
 
 MAGDIST_HOME_VAR = 'MAGDIST_HOME'
@@ -180,21 +184,30 @@ FREALIGN_HOME_VAR = 'FREALIGN_HOME'
 CTFFIND4_HOME = 'CTFFIND4_HOME'
 CTFFIND_HOME = 'CTFFIND_HOME'
 
-VARS = {
-    MAGDIST_HOME_VAR: os.path.join(os.environ['EM_ROOT'], 'mag_distortion-1.0.1'),
-    SUMMOVIE_HOME: os.path.join(os.environ['EM_ROOT'], 'summovie-1.0.2'),
-    UNBLUR_HOME:   os.path.join(os.environ['EM_ROOT'], 'unblur-1.0.2'),
-    FREALIGN_HOME_VAR: os.path.join(os.environ['EM_ROOT'], 'frealign-9.07'),
-    CTFFIND4_HOME: os.path.join(os.environ['EM_ROOT'], 'ctffind4-4.1.8'),
-    CTFFIND_HOME:  os.path.join(os.environ['EM_ROOT'], 'ctffind-3.6'),
 
-}
+class GrigoriefflabPlugin(Plugin):
+
+    def __init__(self):
+        configVars = {MAGDIST_HOME_VAR: os.path.join(os.environ['EM_ROOT'], 'mag_distortion-1.0.1'),
+                      SUMMOVIE_HOME: os.path.join(os.environ['EM_ROOT'], 'summovie-1.0.2'),
+                      UNBLUR_HOME: os.path.join(os.environ['EM_ROOT'], 'unblur-1.0.2'),
+                      FREALIGN_HOME_VAR: os.path.join(os.environ['EM_ROOT'], 'frealign-9.07'),
+                      CTFFIND4_HOME: os.path.join(os.environ['EM_ROOT'], 'ctffind4-4.1.8'),
+                      CTFFIND_HOME: os.path.join(os.environ['EM_ROOT'], 'ctffind-3.6'),
+                      }
+        Plugin.__init__(self, 'grigoriefflab',
+                              version="1.0.0a",
+                              logo="brandeis_logo.png",
+                              configVars=configVars,
+                              bibtex=_bibtex)
+
 ```
 
 ### 1.2 Installation of plugin binaries
 The next step is to isolate the code responsible of the installation of the binaries. 
 The case of `grigoriefflab` is a particularly complex one, since there are many different 
-binaries grouped in one plugin (it is common to find one binary per plugin).
+binaries grouped in one plugin (it is common to find one binary per plugin). However the changes are very similar 
+independently of the number of binaries contained by a single plugin.
 
 We comment the code that is currently responsible of the installation in Scipion's script [**`install.py`**](https://github.com/I2PC/scipion/blob/v1.2/install/script.py#L368) :
 
@@ -244,59 +257,58 @@ We comment the code that is currently responsible of the installation in Scipion
 
 ```
 
-And we put it in the function registerPluginBinaries in **`plugin.py`**. Please note how we have added `default=True` to
+And we put it in the function registerPluginBinaries in our `GrigoriefflabPlugin` class **`plugin.py`**. Please note how we have added `default=True` to
 one of the ctffind4 options - as we will see later, this means that this binary will be installed automatically when we
 get this plugin unless told otherwise.
 
 **`plugin.py`**:
 ```python
-def registerPluginBinaries(env):
-    env.addPackage('ctffind', version='3.6',
-                   tar='ctffind_V3.5.tgz')
 
-    env.addPackage('ctffind4', version='4.0.15',
-                   tar='ctffind_V4.0.15.tgz')
-
-    env.addPackage('ctffind4', version='4.1.5',
-                   tar='ctffind_V4.1.5.tgz')
-
-    env.addPackage('ctffind4', version='4.1.8',
-                   tar='ctffind_V4.1.8.tgz',
-                   default=True  # Optional: install this binary by default
-                    )
-
-    env.addPackage('summovie', version='1.0.2',
-                   tar='summovie_1.0.2.tgz')
-
-    env.addPackage('unblur', version='1.0.15',
-                   tar='unblur_1.0_150529.tgz')
-
-    env.addPackage('unblur', version='1.0.2',
-                   tar='unblur_1.0.2.tgz')
-
-    env.addPackage('frealign', version='9.07',
-                   tar='frealign_v9.07.tgz')
-
-    env.addPackage('mag_distortion', version='1.0.1',
-                   tar='mag_distortion-1.0.1.tgz')
+# this goes inside class GrigoriefflabPlugin(Plugin):
+    def registerPluginBinaries(env):
+        env.addPackage('ctffind', version='3.6',
+                       tar='ctffind_V3.5.tgz')
+    
+        env.addPackage('ctffind4', version='4.0.15',
+                       tar='ctffind_V4.0.15.tgz')
+    
+        env.addPackage('ctffind4', version='4.1.5',
+                       tar='ctffind_V4.1.5.tgz')
+    
+        env.addPackage('ctffind4', version='4.1.8',
+                       tar='ctffind_V4.1.8.tgz',
+                       default=True  # Optional: install this binary by default
+                        )
+    
+        env.addPackage('summovie', version='1.0.2',
+                       tar='summovie_1.0.2.tgz')
+    
+        env.addPackage('unblur', version='1.0.15',
+                       tar='unblur_1.0_150529.tgz')
+    
+        env.addPackage('unblur', version='1.0.2',
+                       tar='unblur_1.0.2.tgz')
+    
+        env.addPackage('frealign', version='9.07',
+                       tar='frealign_v9.07.tgz')
+    
+        env.addPackage('mag_distortion', version='1.0.1',
+                       tar='mag_distortion-1.0.1.tgz')
 ```
 
-The next step is to add a Plugin object and import it in the plugin's `__init__.py`. 
+The last but **VERY IMPORTANT!!!** step is to add a Plugin object and import it in the plugin's `__init__.py`. 
 It is important to assign it to a variable called **`_plugin`** so that Scipion can find it.
 
 **`plugin.py`**:
 ```python
-from pyworkflow.plugin import Plugin
 
-_plugin = Plugin('grigoriefflab',
-                 version="1.0.0",
-                 configVars=VARS,
-                 logo="brandeis_logo.png",
-                 registerFunction=registerPluginBinaries)
+_plugin = GrigoriefflabPlugin()
+
 ```
 
 Finally, we'll have to take into account how the package uses the things that we've defined in _plugin.
-In grigoriefflab, we'll have to import `_plugin` in `__init__.py` and change the value of the logo. By doing this import,
+In grigoriefflab, we'll have to import `_plugin` in `__init__.py` (again, **VERY IMPORTANT**) and remove `_logo` and 
+`_bibtex`. By doing this import,
 we already initialize the default values of the environment variables (see the `__init__` function from `Plugin`).
 Please note that this step likely be slightly different in each individual case - you'll probably have to import
  _plugin in __init__.py in every case, but the use of its environment variables needs to be carefully reviewed.
@@ -307,17 +319,17 @@ Please note that this step likely be slightly different in each individual case 
 This sub-package contains data and protocol classes
 wrapping Grigorieff Lab programs at Brandeis
 """
-from plugin import _plugin  # import at the very top
-from bibtex import _bibtex # Load bibtex dict with references
+from plugin import _plugin  # import at the very top VERY IMPORTANT TO IMPORT THIS
+# from bibtex import _bibtex # Remove this
 from grigoriefflab import *
 
-_logo = _plugin.logo  # Load logo from plugin
+# _logo = _plugin.logo  # Remove this
 ```
-Here's the finished [plugin.py]() file. 
+Here's the finished [plugin.py](https://github.com/yaizar/scipion_grigoriefflab/blob/master/grigoriefflab/plugin.py) file. 
 You can see the possible parameters of the Plugin class [here](https://github.com/yaizar/scipion/blob/pluginization_install_config/pyworkflow/plugin.py).
 
 At this point we can test if we didn't break anything (we probably did ;D) and our package is working in plugin mode.
-For this, temporariliy remove the default variables of the plugin (those we defined in `VARS`)
+For this, temporariliy remove the default variables of the plugin (those we defined in `configVars`)
 from our `~/.config/scipion/scipion.conf`. Since we are testing with ctffind4, we remove CTFFIND4_HOME.
 
 
@@ -373,7 +385,7 @@ Please note that for this step you need to have the protocol's binaries installe
     scipion last
     ```
     First, inspect the protocol output to make sure there's nothing weird; then, open the
-    protocol box to see if our logo is there. It's important to do this step because
+    protocol box to see if our logo and references are there. It's important to do this step because
     if we don't open the GUI we won't be able to detect logo related issues.
     
     
@@ -387,8 +399,7 @@ We'll explain below the steps followed to convert the package into a pip module 
 [this one](https://packaging.python.org/tutorials/distributing-packages/)) if you have doubts about pip packaging.
 
 We add four files to the folder that contains grigoriefflab: 
-`CHANGES.txt`, `setup.py`, `MANIFEST.in`, `README.rst`. (This is
-why we copied grigoriefflab in an empty folder).
+`CHANGES.txt`, `setup.py`, `MANIFEST.in`, `README.rst`. (This is why we copied grigoriefflab in an empty folder).
 <pre>
 scipion_grigoriefflab
 <b>├── CHANGES.txt</b>
@@ -423,7 +434,7 @@ scipion_grigoriefflab
     
     setup(
         name='scipion_grigoriefflab',  # Required
-        version='1.0a',  # Required
+        version='1.0.0a',  # Required
         description='A python wrapper to use Ctffind, Unblur & others in Scipion',  # Required
         long_description=long_description,  # Optional
         url='https://github.com/yaizar/scipion_grigoriefflab',  # Optional
@@ -528,6 +539,9 @@ Scipion requests a json list of available plugins from `http://scipion.i2pc.es/g
     ```bash
     $scipion_home/scipion install_plugin -p scipion_grigoriefflab
     ```
+  This command does two things:
+  1. Gets the package from pypi
+  2. Installs the default binaries (those that had `default=True` in the `registerPluginBinaries` function).
   If no errors happen, we get an output similar to this one:
   ```
     /home/yaiza/git/scipion/software/bin/python /home/yaiza/git/scipion/scipion install_plugin -p scipion_grigoriefflab
