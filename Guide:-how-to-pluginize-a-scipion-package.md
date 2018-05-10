@@ -296,7 +296,7 @@ get this plugin unless told otherwise.
                        tar='mag_distortion-1.0.1.tgz')
 ```
 
-The last but **VERY IMPORTANT!!!** step is to add a Plugin object and import it in the plugin's `__init__.py`. 
+The last but **VERY IMPORTANT!!!** step is to instantiate our class and import it in the plugin's `__init__.py`. 
 It is important to assign it to a variable called **`_plugin`** so that Scipion can find it.
 
 **`plugin.py`**:
@@ -310,8 +310,8 @@ Finally, we'll have to take into account how the package uses the things that we
 In grigoriefflab, we'll have to import `_plugin` in `__init__.py` (again, **VERY IMPORTANT**) and remove `_logo` and 
 `_bibtex`. By doing this import,
 we already initialize the default values of the environment variables (see the `__init__` function from `Plugin`).
-Please note that this step likely be slightly different in each individual case - you'll probably have to import
- _plugin in __init__.py in every case, but the use of its environment variables needs to be carefully reviewed.
+Please note that this step will likely be slightly different in each individual case - you'll probably have to import
+ _plugin in `__init__.py` in every case, but the use of its environment variables needs to be carefully reviewed.
 
 **`__init__.py`**:
 ```python
@@ -345,7 +345,6 @@ CRYOEF_HOME = software/em/cryoEF-1.1.0
 CTFFIND_HOME = %(EM_ROOT)s/ctffind-3.6
 DOGPICKER_HOME = %(EM_ROOT)s/dogpicker-0.2.1
 ```
-
 
 Next, launch scipion and try to run one of the plugin's tests. 
 Please note that for this step you need to have the protocol's binaries installed! 
@@ -535,7 +534,9 @@ Scipion requests a json list of available plugins from `http://scipion.i2pc.es/g
     
 #### 2.2.3 Install plugin
 
-* In your terminal:
+Scipion has a script to handle plugin installation / uninstallation. We have a few choices:
+
+* Installing plugin and default binaries:
     ```bash
     $scipion_home/scipion install_plugin -p scipion_grigoriefflab
     ```
@@ -573,8 +574,26 @@ Scipion requests a json list of available plugins from `http://scipion.i2pc.es/g
     
     Process finished with exit code 0
   ```
-  
-  Now you can run the test again and check your plugin is ready to upload it to pypi.
+
+* Uninstalling plugin and all binaries installed
+    ```bash
+    $scipion_home/scipion install_plugin -p scipion_grigoriefflab
+    ```
+
+* We can use the flag --noBin to both install and uninstall without binaries:
+    ```bash
+    $scipion_home/scipion install_plugin -p scipion_grigoriefflab --noBin
+    ```
+    
+* Install specific plugin binaries (only works if we have done `install_plugin` first).
+    ```bash
+    $scipion_home/scipion install_bins scipion_grigoriefflab ctffind4 unblur-1.0.15
+    ```
+    
+* Uninstall specific plugin binaries
+    ```bash
+    $scipion_home/scipion uninstall_bins scipion_grigoriefflab unblur-1.0.15
+    ```
 
 #### 2.3 Create and upload distribution
 To upload your distribution to pypi, you'll need to 
