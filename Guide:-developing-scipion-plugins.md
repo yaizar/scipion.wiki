@@ -8,6 +8,23 @@ You can see the finished plugin [here](https://github.com/yaizar/scipion_grigori
 
 Table of Contents
 =================
+* [0.Before you start](#0before-you-start)
+    * [Folder structure](#folder-structure)
+    * [Make a link to the plugin folder in pyworkflow/em/packages](#make-a-link-to-the-plugin-folder-in-pyworkflowempackages)
+* [1. Adding plugin.py file](#1-adding-pluginpy-file)
+     * [1.1 Default Environment Variables](#11-default-environment-variables)
+     * [1.2 Installation of plugin binaries](#12-installation-of-plugin-binaries)
+* [2. Pip packaging](#2-pip-packaging)
+     * [2.1 Adding files](#21-adding-files)
+     * [2.2 Installing via pip locally (development mode)](#22-installing-via-pip-locally-development-mode)
+        * [2.2.1 Remove previous installation of the package from Scipion](#221-remove-previous-installation-of-the-package-from-scipion)
+        * [2.2.2 Download json with list of plugins](#222-download-json-with-list-of-plugins)
+        * [2.2.3 Installing the plugin](#223-installing-the-plugin)
+        * [2.2.4 Testing](#223-testing)
+        * [2.3 Create and upload distribution](#23-create-and-upload-distribution)
+        * [2.4 Install from pip](#24-install-from-pip)
+* [3. Wrapping up](#3-wrapping-up)
+
 
 # 0.Before you start
 
@@ -44,7 +61,9 @@ Table of Contents
     └── setup.py # pip file
     </pre>
 
-* #### Make a link to the plugin folder in pyworkflow/em/packages
+* #### Link plugin folder in pyworkflow/em/packages
+    While developing the plugin, it is convenient to have it linked inside Scipion so that you can 
+    test new features right away.
 
     * To make following this guide easier, open a terminal and export 
     the path to the directory of Scipion as scipion_home:
@@ -57,14 +76,14 @@ Table of Contents
         ```
     * Make a link to location of the plugin (we will remove this later):
         ```bash
-        ln -s $plugin_home/grigoriefflab $scipion_home/pyworkflow/em/packages/grigoriefflab
+        ln -s $PLUGIN_HOME/grigoriefflab $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab
         ```
       Alternatively, if you're still at an early development phase, you can put your equivalent to the grigoriefflab
       folder directly into pyworkflow/em/packages.
     * We need the `requests` pip module, and it is only installed by default from the pluginization branch of Scipion,
     so it is possible that you don't have it.
         ```bash
-        $scipion_home/scipion install requests --no-xmipp
+        $SCIPION_HOME/scipion install requests --no-xmipp
         ```   
     
 # 1. Adding plugin.py file
@@ -276,11 +295,11 @@ We add four files to the folder that contains grigoriefflab:
 * Remove binaries - if it applies. If you didn't have a binary installation prior to pluginizing, 
 go to next step. 
     ```bash
-    rm -rf $scipion_home/software/em/ctffind*
+    rm -rf $SCIPION_HOME/software/em/ctffind*
     ```
 * Remove symlink
     ```bash
-    rm $scipion_home/pyworkflow/em/packages/grigoriefflab
+    rm $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab
         
     ```
 
@@ -289,7 +308,7 @@ Scipion requests a json list of available plugins from `http://scipion.i2pc.es/g
  to filter which packages are available for the current Scipion version. Since we want to test our pip plugin before
  we upload it to pypi, we will read locally a file like the one provided in the website, with our plugin added.
  
-* In a directory of your choice, add a `plugins.json` file with the appropriate info for your plugin - you save
+* In a directory of your choice, add a `plugins.json` file with the appropriate info for your plugin - you can save
 Scipion's [plugins.json](http://scipion.i2pc.es/getplugins) and add your plugin's data.
 
      **`plugins.json`**:
@@ -303,12 +322,11 @@ Scipion's [plugins.json](http://scipion.i2pc.es/getplugins) and add your plugin'
     }
     ```
     Note that when you add the key `pluginSourceUrl`, Scipion will use pip to install the plugin from 
-    that directory. Once this is done, you can make changes in your plugin and test them immediately,
-    without needing to install it again. If this key is missing, Scipion will install from pypi.
+    that directory. If this key is missing, Scipion will install from pypi.
  
 * In the **`VARIABLES`** section of your **`~/.config/scipion/scipion.conf`**, add variable `SCIPION_PLUGIN_JSON`. If
-you don't add this variable, Scipion will read the json from http://scipion.i2pc.es/getplugins instead of reading 
-your local json copy. If you use pycharm to run scipion, you can also add it as environment variable in your run
+you don't add this variable, Scipion will read the json from `http://scipion.i2pc.es/getplugins` instead of reading 
+your local json copy. If you use pycharm to run Scipion, you can also add it as environment variable in your run
 configuration. Remember to replace the example provided with the right path:
     <pre>
     [. . .]
@@ -326,7 +344,7 @@ Scipion has a script to handle plugin installation / uninstallation. We have a f
 
 * Installing plugin and default binaries:
     ```bash
-    $scipion_home/scipion install_plugin -p scipion_grigoriefflab
+    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab
     ```
   This command does two things:
   1. Gets the package from pypi
@@ -365,23 +383,25 @@ Scipion has a script to handle plugin installation / uninstallation. We have a f
 
 * Uninstalling plugin and all binaries installed
     ```bash
-    $scipion_home/scipion install_plugin -p scipion_grigoriefflab
+    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab
     ```
 
 * We can use the flag --noBin to both install and uninstall without binaries:
     ```bash
-    $scipion_home/scipion install_plugin -p scipion_grigoriefflab --noBin
+    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab --noBin
     ```
     
 * Install specific plugin binaries (only works if we have done `install_plugin` first).
     ```bash
-    $scipion_home/scipion install_bins scipion_grigoriefflab ctffind4 unblur-1.0.15
+    $SCIPION_HOME/scipion install_bins scipion_grigoriefflab ctffind4 unblur-1.0.15
     ```
     
 * Uninstall specific plugin binaries
     ```bash
-    $scipion_home/scipion uninstall_bins scipion_grigoriefflab unblur-1.0.15
+    $SCIPION_HOME/scipion uninstall_bins scipion_grigoriefflab unblur-1.0.15
     ```
+
+#### 2.2.4 Testing
 
 * With your plugin and binaries installed, it is recommended to run some of your plugin's tests to check
 everything is in order:
@@ -419,7 +439,7 @@ To upload your distribution to pypi, you'll need to
 * Create the source distribution (at least! You can also create a Built distribution. Read more in the official
 [packaging guide](https://packaging.python.org/tutorials/distributing-packages/#setup-cfg))
     ```bash
-    cd $plugin_home
+    cd $PLUGIN_HOME
     python setup.py sdist
     ```
     It is convenient to check your `*egg-info/SOURCES.TXT` and see if you miss any file (pay special attention to
@@ -427,7 +447,7 @@ To upload your distribution to pypi, you'll need to
 
 * Upload the distribution **WITH EARLIEST COMPATIBLE SCIPION VERSION IN THE COMMENTS**. 
     ```bash
-    cd $plugin_home && twine upload dist/* -c "scipion-1.2"
+    cd $PLUGIN_HOME && twine upload dist/* -c "scipion-1.2"
     
     ```
     This means that this release we're uploading will be available for Scipion version 1.2 or higher. 
@@ -437,12 +457,12 @@ To upload your distribution to pypi, you'll need to
 #### 2.4 Install from pip
 * Uninstall plugin:
     ```bash
-    $scipion_home/scipion uninstall_plugin -p grigoriefflab
+    $SCIPION_HOME/scipion uninstall_plugin -p grigoriefflab
     ```
 * Remove `SCIPION_PLUGIN_JSON` from **`~/.config/scipion/scipion.conf`** (we exit development mode)
 * Install
     ```bash
-    $scipion_home/scipion install_plugin -p grigoriefflab
+    $SCIPION_HOME/scipion install_plugin -p grigoriefflab
     ```    
 * Test again
     ```bash
@@ -452,5 +472,5 @@ To upload your distribution to pypi, you'll need to
     If the test passed, the plugin is ready to go :)
 
 # 3. Wrapping up
-To finish, if this is the first version of your plugin you'll have to get in touch with scipion team so that
-we add it to the our list of available plugins.
+To finish, if this is the first version of your plugin you'll have to get in touch with Scipion team so that
+we add it to the our list of available plugins. If this is not the first version, congrats! You're done :)

@@ -44,7 +44,7 @@ Table of Contents
         ```
     * Copy the package folder as it is to a different directory (an empty folder outside of scipion):
         ```bash
-        mkdir scipion_grigoriefflab && cp $scipion_home/pyworkflow/em/packages/grigoriefflab grigoriefflab_plugin
+        mkdir scipion_grigoriefflab && cp $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab grigoriefflab_plugin
         ```
     * Export the new directory of the package as plugin_home:
         ```bash
@@ -52,21 +52,21 @@ Table of Contents
         ```
     * Remove the package from its original location inside scipion:
         ```bash
-        rm -r $scipion_home/pyworkflow/em/packages/grigoriefflab 
+        rm -r $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab 
         ```
     * Make a link to the new location of the package (we will remove this later):
         ```bash
-        ln -s $plugin_home/grigoriefflab $scipion_home/pyworkflow/em/packages/grigoriefflab
+        ln -s $PLUGIN_HOME/grigoriefflab $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab
         ```
     * If you don't have them, install the package's binaries. In the case of grigoriefflab there are many binaries,
         but for the purpose of this guide we'll work with ctffind4:
         ```bash
-        $scipion_home/scipion install ctffind4 --no-xmipp
+        $SCIPION_HOME/scipion install ctffind4 --no-xmipp
         ```
     * We need the `requests` pip module, and it is only installed by default from the pluginization branch of Scipion,
     so it is possible that you don't have it.
         ```bash
-        $scipion_home/scipion install requests --no-xmipp
+        $SCIPION_HOME/scipion install requests --no-xmipp
         ```   
     
 
@@ -79,7 +79,7 @@ currently handled by Scipion: environment variables, installation and data such 
 this case we will move the logo here too (and remove it from its 
 [original location](https://github.com/I2PC/scipion/blob/v1.2/pyworkflow/resources/brandeis_logo.png)).
 ```bash
-$ mv $scipion_home/pyworkflow/resources/brandeis_logo.png $plugin_home && touch $plugin_home/plugin.py
+$ mv $SCIPION_HOME/pyworkflow/resources/brandeis_logo.png $PLUGIN_HOME && touch $PLUGIN_HOME/plugin.py
 ```
 
 <pre>
@@ -351,7 +351,7 @@ Please note that for this step you need to have the protocol's binaries installe
 
 * Open terminal and find tests
     ```bash
-    $scipion_home/scipion test --show | grep grigorieff
+    $SCIPION_HOME/scipion test --show | grep grigorieff
     ```
 * Locate your test in the ouptut:
     ```bash
@@ -482,11 +482,11 @@ scipion_grigoriefflab
 #### 2.2.1 Remove previous installation of the package from Scipion
 * Remove binaries
     ```bash
-    rm -rf $scipion_home/software/em/ctffind*
+    rm -rf $SCIPION_HOME/software/em/ctffind*
     ```
 * Remove symlink
     ```bash
-    rm $scipion_home/pyworkflow/em/packages/grigoriefflab
+    rm $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab
         
     ```
 * Launch scipion. Watch out for error messages that would indicate that other packages depend on our plugin. 
@@ -495,7 +495,7 @@ a script or a simple function), or specifying a pip
 [install requirement](https://packaging.python.org/tutorials/distributing-packages/#install-requires) 
 when we pluginize the dependent package. 
     ```bash
-    $scipion_home/scipion last
+    $SCIPION_HOME/scipion last
         
     ```
 
@@ -517,11 +517,12 @@ Scipion requests a json list of available plugins from `http://scipion.i2pc.es/g
     }
     ```
     Note that when you add the key `pluginSourceUrl`, Scipion will use pip to install the plugin from 
-    that directory. Once this is done, you can make changes in your plugin and test them immediately,
-    without needing to install it again. If this key is missing, Scipion will install from pypi.
+    that directory. If this key is missing, Scipion will install from pypi.
  
-* In the **`VARIABLES`** section of your **`~/.config/scipion/scipion.conf`**, add variable `SCIPION_PLUGIN_JSON`
-  (remember to replace the example with the right path):
+* In the **`VARIABLES`** section of your **`~/.config/scipion/scipion.conf`**, add variable `SCIPION_PLUGIN_JSON` with
+the path to your `plugins.json`. If you don't add this variable, Scipion will read the json from 
+`http://scipion.i2pc.es/getplugins` instead of reading your local copy. If you use pycharm to run Scipion, you can 
+add it as environment variable in your run configuration instead. Remember to replace the example with the right path:
     <pre>
     [. . .]
     [VARIABLES]
@@ -538,7 +539,7 @@ Scipion has a script to handle plugin installation / uninstallation. We have a f
 
 * Installing plugin and default binaries:
     ```bash
-    $scipion_home/scipion install_plugin -p scipion_grigoriefflab
+    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab
     ```
   This command does two things:
   1. Gets the package from pypi
@@ -577,22 +578,22 @@ Scipion has a script to handle plugin installation / uninstallation. We have a f
 
 * Uninstalling plugin and all binaries installed
     ```bash
-    $scipion_home/scipion install_plugin -p scipion_grigoriefflab
+    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab
     ```
 
 * We can use the flag --noBin to both install and uninstall without binaries:
     ```bash
-    $scipion_home/scipion install_plugin -p scipion_grigoriefflab --noBin
+    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab --noBin
     ```
     
 * Install specific plugin binaries (only works if we have done `install_plugin` first).
     ```bash
-    $scipion_home/scipion install_bins scipion_grigoriefflab ctffind4 unblur-1.0.15
+    $SCIPION_HOME/scipion install_bins scipion_grigoriefflab ctffind4 unblur-1.0.15
     ```
     
 * Uninstall specific plugin binaries
     ```bash
-    $scipion_home/scipion uninstall_bins scipion_grigoriefflab unblur-1.0.15
+    $SCIPION_HOME/scipion uninstall_bins scipion_grigoriefflab unblur-1.0.15
     ```
 
 #### 2.3 Create and upload distribution
@@ -608,7 +609,7 @@ To upload your distribution to pypi, you'll need to
 * Create the source distribution (at least! You can also create a Built distribution. Read more in the official
 [packaging guide](https://packaging.python.org/tutorials/distributing-packages/#setup-cfg))
     ```bash
-    cd $plugin_home
+    cd $PLUGIN_HOME
     python setup.py sdist
     ```
     It is convenient to check your `*egg-info/SOURCES.TXT` and see if you miss any file (pay special attention to
@@ -616,7 +617,7 @@ To upload your distribution to pypi, you'll need to
 
 * Upload the distribution **WITH EARLIEST COMPATIBLE SCIPION VERSION IN THE COMMENTS**. 
     ```bash
-    cd $plugin_home && twine upload dist/* -c "scipion-1.2"
+    cd $PLUGIN_HOME && twine upload dist/* -c "scipion-1.2"
     
     ```
     This means that this release we're uploading will be available for Scipion version 1.2 or higher. 
@@ -626,12 +627,12 @@ To upload your distribution to pypi, you'll need to
 #### 2.4 Install from pip
 * Uninstall plugin:
     ```bash
-    $scipion_home/scipion uninstall_plugin -p grigoriefflab
+    $SCIPION_HOME/scipion uninstall_plugin -p grigoriefflab
     ```
 * Remove `SCIPION_PLUGIN_JSON` from **`~/.config/scipion/scipion.conf`** (we exit development mode)
 * Install
     ```bash
-    $scipion_home/scipion install_plugin -p grigoriefflab
+    $SCIPION_HOME/scipion install_plugin -p grigoriefflab
     ```    
 * Test again
     ```bash
