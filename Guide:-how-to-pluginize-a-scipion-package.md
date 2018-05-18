@@ -33,30 +33,61 @@ Table of Contents
     nobody has to do the work twice).
     Ask in our slack channel (scipion.slack.com) and/or open a github issue. 
     If you aren't part of our slack channel please
-    ask for an invite by sending an email to (?).
+    ask for an invite by sending an email to scipion@cnb.csic.es .
 
 * #### Move the package folder outside of Scipion
+
+    * Fork Scipion repo (if you haven't already) and create your own branch starting from devel    
 
     * To make following this guide easier, open a terminal and export 
     the path to the directory of Scipion as scipion_home:
         ```bash
-        export scipion_home="your/path/to/scipion/dir"
+        export SCIPION_HOME="your/path/to/scipion/dir"
         ```
-    * Copy the package folder as it is to a different directory (an empty folder outside of scipion):
+    * Use the pluginization script to move the package outside of scipion. You'll have to choose a non existing or
+    empty directory where we will move the package. This will become the plugin repository:
         ```bash
-        mkdir scipion_grigoriefflab && cp $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab grigoriefflab_plugin
+        $SCIPION_HOME/scipion scripts/pluginize_package.py grigoriefflab ~/scipion_grigoriefflab
         ```
+        After this our `~/scipion_grigoriefflab` folder has a few new files - including the logo, which has been moved
+        from its [original location](https://github.com/I2PC/scipion/blob/v1.2/pyworkflow/resources/brandeis_logo.png):
+        <pre>
+        scipion_grigoriefflab
+        ├── <b>CHANGES.txt</b>
+        ├── grigoriefflab
+        │   ├── bibtex.py
+        │   ├── <b>brandeis_logo.png</b>
+        │   ├── constants.py
+        │   ├── convert.py
+        │   ├── dataimport.py
+        │   ├── grigoriefflab.py
+        │   ├── __init__.py
+        │   ├── <b>plugin.py</b>
+        │   ├── protocol_ctffind.py
+        │   ├── protocol_frealign_base.py
+        │   ├── protocol_import.py
+        │   ├── protocol_magdist_correct_coords.py
+        │   ├── protocol_magdist_correct.py
+        │   ├── protocol_magdist_estimate.py
+        │   ├── protocol_ml_classification.py
+        │   ├── protocol_refinement.py
+        │   ├── protocol_summovie.py
+        │   ├── protocol_unblur.py
+        │   ├── tests
+        │   │   ├── __init__.py
+        │   │   ├── test_protocols_grigoriefflab_magdist.py
+        │   │   ├── test_protocols_grigoriefflab_movies.py
+        │   │   └── test_protocols_grigoriefflab.py
+        │   ├── viewer.py
+        │   ├── wizard.py
+        ├── <b>MANIFEST.in</b>
+        ├── <b>README.rst</b>
+        └── <b>setup.py</b>
+        </pre>
+        
     * Export the new directory of the package as plugin_home:
         ```bash
-        export plugin_home="some/path/to/scipion_grigoriefflab"
-        ```
-    * Remove the package from its original location inside scipion:
-        ```bash
-        rm -r $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab 
-        ```
-    * Make a link to the new location of the package (we will remove this later):
-        ```bash
-        ln -s $PLUGIN_HOME/grigoriefflab $SCIPION_HOME/pyworkflow/em/packages/grigoriefflab
+        export PLUGIN_HOME="~/scipion_grigoriefflab"
         ```
     * If you don't have them, install the package's binaries. In the case of grigoriefflab there are many binaries,
         but for the purpose of this guide we'll work with ctffind4:
@@ -67,7 +98,7 @@ Table of Contents
     so it is possible that you don't have it.
         ```bash
         $SCIPION_HOME/scipion install requests --no-xmipp
-        ```   
+        ```
     
 
 
@@ -75,35 +106,7 @@ Table of Contents
 
 The goal of this file is to isolate in the plugin three main aspects that are 
 currently handled by Scipion: environment variables, installation and data such as the logo and references 
-(if they exist). `plugin.py` needs to be in the top level of our package, and in 
-this case we will move the logo here too (and remove it from its 
-[original location](https://github.com/I2PC/scipion/blob/v1.2/pyworkflow/resources/brandeis_logo.png)).
-```bash
-$ mv $SCIPION_HOME/pyworkflow/resources/brandeis_logo.png $PLUGIN_HOME && touch $PLUGIN_HOME/plugin.py
-```
-
-<pre>
-grigoriefflab/
-├── bibtex.py
-<b>├── brandeis_logo.png</b> 
-├── constants.py
-├── convert.py
-├── dataimport.py
-├── grigoriefflab.py
-├── __init__.py
-<b>├── plugin.py</b>
-├── protocol_ctffind.py
-├── protocol_frealign_base.py
-....
-..
-├── tests
-│   ├── __init__.py
-│   ├── test_protocols_grigoriefflab_magdist.py
-│   ├── test_protocols_grigoriefflab_movies.py
-│   └── test_protocols_grigoriefflab.py
-├── viewer.py
-├── wizard.py
-</pre>
+(if they exist). 
 
 ###  1.1 Environment Variables
 These are now located in [`scipion.template` packages section](https://github.com/I2PC/scipion/blob/v1.2/config/templates/scipion.template#L19). We need to locate the ones that belong to our plugin, comment or remove them, and store them in a dictionary in `plugin.py`. 
@@ -165,10 +168,11 @@ from plugin import * # Import everything from plugin.py - we'll need things that
 CTFFIND3 = 'ctffind3.exe' # NOT a var in scipion.template. We do not need to move it.
 [. . .]
 ```
-In  **`plugin.py`**, we'll create a class that inherits from Plugin. We store the variables that we just removed in 
-in a dict and pass it as the `configVars` parameter in the `__init__` function. Note how paths are now built using `os.path.join` and how we substitute
- `%(EM_ROOT)s` (used in `scipion.template`) with `os.environ['EM_ROOT']`. We'll also pass the rest of the parameters to
- the parent class:
+Now we need to adapt the template provided in  **`plugin.py`**. We'll have a class that inherits from Plugin. 
+We store the variables that we just removed in 
+in a dict and pass it as the `configVars` parameter in the `__init__` function. Note how paths are now built using
+ `os.path.join` and how we substitute `%(EM_ROOT)s` (used in `scipion.template`) with `os.environ['EM_ROOT']`. 
+ We'll also pass the rest of the parameters to the parent class:
 
 **`plugin.py`**:
 ``` python
@@ -209,7 +213,8 @@ The case of `grigoriefflab` is a particularly complex one, since there are many 
 binaries grouped in one plugin (it is common to find one binary per plugin). However the changes are very similar 
 independently of the number of binaries contained by a single plugin.
 
-We comment the code that is currently responsible of the installation in Scipion's script [**`install.py`**](https://github.com/I2PC/scipion/blob/v1.2/install/script.py#L368) :
+We comment the code that is currently responsible of the installation in Scipion's script 
+[**`install.py`**](https://github.com/I2PC/scipion/blob/v1.2/install/script.py#L368) :
 
 ```python
 #  ************************************************************************
@@ -257,9 +262,12 @@ We comment the code that is currently responsible of the installation in Scipion
 
 ```
 
-And we put it in the function registerPluginBinaries in our `GrigoriefflabPlugin` class **`plugin.py`**. Please note how we have added `default=True` to
+And we put it in the function registerPluginBinaries in our `GrigoriefflabPlugin` class in the file **`plugin.py`**. 
+Please note how we have added `default=True` to
 one of the ctffind4 options - as we will see later, this means that this binary will be installed automatically when we
-get this plugin unless told otherwise.
+get this plugin unless told otherwise. We recommend you to set `default=True` to every last
+version of your binaries. For the purpose of testing during development, we have set only ctffind4 as
+default to make the installation quicker. 
 
 **`plugin.py`**:
 ```python
@@ -326,7 +334,8 @@ from grigoriefflab import *
 # _logo = _plugin.logo  # Remove this
 ```
 Here's the finished [plugin.py](https://github.com/yaizar/scipion_grigoriefflab/blob/master/grigoriefflab/plugin.py) file. 
-You can see the possible parameters of the Plugin class [here](https://github.com/yaizar/scipion/blob/pluginization_install_config/pyworkflow/plugin.py).
+You can see the possible parameters of the Plugin class 
+[here](https://github.com/yaizar/scipion/blob/pluginization_install_config/pyworkflow/plugin.py).
 
 At this point we can test if we didn't break anything (we probably did ;D) and our package is working in plugin mode.
 For this, temporariliy remove the default variables of the plugin (those we defined in `configVars`)
@@ -397,26 +406,12 @@ We'll explain below the steps followed to convert the package into a pip module 
 [this one](https://python-packaging.readthedocs.io/en/latest/index.html) or 
 [this one](https://packaging.python.org/tutorials/distributing-packages/)) if you have doubts about pip packaging.
 
-We add four files to the folder that contains grigoriefflab: 
-`CHANGES.txt`, `setup.py`, `MANIFEST.in`, `README.rst`. (This is why we copied grigoriefflab in an empty folder).
-<pre>
-scipion_grigoriefflab
-<b>├── CHANGES.txt</b>
-<b>├── .gitignore</b>
-├── grigoriefflab
-│   ├── bibtex.py
-│   ├── brandeis_logo.png
-...
-..
-<b>├── MANIFEST.in</b>
-<b>├── README.rst</b>
-<b>└── setup.py</b>
-</pre>
+There are four files related to pip packaging:
+`CHANGES.txt`, `setup.py`, `MANIFEST.in`, `README.rst`
 
 * **`setup.py`**
     This is the most important one. It needs to call the setup function with, at least,
-    the required arguments. Here we present a synthesized version, see [this one]() for more
-    detailed comments.
+    the required arguments.
     **`setup.py`**:
     ```python
     # Always prefer setuptools over distutils
@@ -500,7 +495,7 @@ when we pluginize the dependent package.
     ```
 
 #### 2.2.2 Download json with list of plugins
-Scipion requests a json list of available plugins from `http://scipion.i2pc.es/getplugins` and uses metadata from pypi
+Scipion requests a json list of plugins from http://scipion.i2pc.es/getplugins and uses metadata from pypi
  to filter which packages are available for the current Scipion version. Since we want to test our pip plugin before
  we upload it to pypi, we will read locally a file like the one provided in the website, with our plugin added.
  
@@ -578,7 +573,7 @@ Scipion has a script to handle plugin installation / uninstallation. We have a f
 
 * Uninstalling plugin and all binaries installed
     ```bash
-    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab
+    $SCIPION_HOME/scipion uninstall_plugin -p scipion_grigoriefflab
     ```
 
 * We can use the flag --noBin to both install and uninstall without binaries:
@@ -595,6 +590,12 @@ Scipion has a script to handle plugin installation / uninstallation. We have a f
     ```bash
     $SCIPION_HOME/scipion uninstall_bins scipion_grigoriefflab unblur-1.0.15
     ```
+
+* Test again:
+    ```bash
+    scipion test em.packages.grigoriefflab.tests.test_protocols_grigoriefflab.TestBrandeisCtffind4
+    ```
+
 
 #### 2.3 Create and upload distribution
 To upload your distribution to pypi, you'll need to 
@@ -620,7 +621,7 @@ To upload your distribution to pypi, you'll need to
     cd $PLUGIN_HOME && twine upload dist/* -c "scipion-1.2"
     
     ```
-    This means that this release we're uploading will be available for Scipion version 1.2 or higher. 
+    This means that the release we're uploading will be available for Scipion version 1.2 or higher. 
     The scipion version must follow the pattern used above (scipion-X.Y(.Z))
     Now our plugin is on [pypi](https://pypi.org/project/scipion-grigoriefflab/).
     
