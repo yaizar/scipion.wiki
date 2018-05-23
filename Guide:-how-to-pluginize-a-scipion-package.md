@@ -47,7 +47,7 @@ Table of Contents
     * Use the pluginization script to move the package outside of scipion. You'll have to choose a non existing or
     empty directory where we will move the package. This will become the plugin repository:
         ```bash
-        $SCIPION_HOME/scipion scripts/pluginize_package.py grigoriefflab ~/scipion_grigoriefflab
+        $SCIPION_HOME/scipion python scripts/pluginize_package.py grigoriefflab ~/scipion_grigoriefflab
         ```
         After this our `~/scipion_grigoriefflab` folder has a few new files - including the logo, which has been moved
         from its [original location](https://github.com/I2PC/scipion/blob/v1.2/pyworkflow/resources/brandeis_logo.png):
