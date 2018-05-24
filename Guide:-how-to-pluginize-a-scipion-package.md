@@ -213,8 +213,8 @@ The case of `grigoriefflab` is a particularly complex one, since there are many 
 binaries grouped in one plugin (it is common to find one binary per plugin). However the changes are very similar 
 independently of the number of binaries contained by a single plugin.
 
-We comment the code that is currently responsible of the installation in Scipion's script 
-[**`install.py`**](https://github.com/I2PC/scipion/blob/v1.2/install/script.py#L368) :
+We comment the code that is currently responsible of the installation in Scipion's install script 
+[**`script.py`**](https://github.com/I2PC/scipion/blob/v1.2/install/script.py#L368) :
 
 ```python
 #  ************************************************************************
