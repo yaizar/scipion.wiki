@@ -628,12 +628,12 @@ To upload your distribution to pypi, you'll need to
 #### 2.4 Install from pip
 * Uninstall plugin:
     ```bash
-    $SCIPION_HOME/scipion uninstall_plugin -p grigoriefflab
+    $SCIPION_HOME/scipion uninstall_plugin -p scipion_grigoriefflab
     ```
 * Remove `SCIPION_PLUGIN_JSON` from **`~/.config/scipion/scipion.conf`** (we exit development mode)
 * Install
     ```bash
-    $SCIPION_HOME/scipion install_plugin -p grigoriefflab
+    $SCIPION_HOME/scipion install_plugin -p scipion_grigoriefflab
     ```    
 * Test again
     ```bash
