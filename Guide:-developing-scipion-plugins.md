@@ -426,6 +426,31 @@ everything is in order:
     protocol box to see if our logo and references are there. It's important to do this step because
     if we don't open the GUI we won't be able to detect logo related issues.
 
+#### 2.2.5 Add your own DataSet
+If you need an additional dataset you can do this and host it where ever you want /can.
+Let's assume you need a new dataset...
+
+* usually you work first locally until you are happy with your data set.
+* Decide where to host it and upload it. For that scipion will:
+ * Generate a MANIFEST file
+ * rsync it to your server, you will need to provide a login info (like user@server.com, and a remote folder location.
+ * type something like:
+```` 
+scipion testdata --upload myplugin123_testdata -l user@server.com -rf /path/at/the/server/for/your/datasets 
+````
+NOTE: dataset name must be unique, so better prefix it with the plugin name. -l is the login for your server and -rf is the remote folder where to rsync your files.
+
+ * Refer to if in your tests, at you tests folder/__init__.py:
+````
+DataSet(name='myplugin123_testdata', 
+        folder='myplugin123_testdata',
+        files={
+               'file1': 'file1.txt'
+               ...},
+        url='http://wwww.server.com/datasets')
+````
+NOTE: url parameter should be a valid url where your dataset is being published.
+TIP: I haven't tried, but doing the upload you youself, to generate the MANIFEST and then adding your datasets + MANIFEST to github might also work if you later point to the gitraw url?? (disclaimer...I haven't tried it.)
 #### 2.3 Create and upload distribution
 To upload your distribution to pypi, you'll need to 
 [create an account](https://packaging.python.org/tutorials/distributing-packages/#create-an-account).
