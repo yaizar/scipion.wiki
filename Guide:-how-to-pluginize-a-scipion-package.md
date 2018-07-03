@@ -16,7 +16,7 @@ Table of Contents
      
 * [2. Installing as pip module](#2-installing-as-pip-module)
     * [2.1 Adding files](#21-adding-files)
-    * [2.2 Installing via pip locally (development mode)](#22-packaging-and-installing-via-pip-locally-development-mode)
+    * [2.2 Installing via pip locally (development mode)](#22-installing-via-pip-locally-development-mode)
         * [2.2.1 Remove previous installation of the package from Scipion](#221-remove-previous-installation-of-the-package-from-scipion)
         * [2.2.2 Download json with list of plugins](#222-download-json-with-list-of-plugins)
         * [2.2.3 Install plugin](#223-install-plugin)
@@ -199,7 +199,7 @@ class GrigoriefflabPlugin(Plugin):
                       CTFFIND4_HOME: os.path.join(os.environ['EM_ROOT'], 'ctffind4-4.1.8'),
                       CTFFIND_HOME: os.path.join(os.environ['EM_ROOT'], 'ctffind-3.6'),
                       }
-        Plugin.__init__(self, 'grigoriefflab',
+        Plugin.__init__(self, 'scipion_grigoriefflab', # this needs to be the pip name!!!!!
                               version="1.0.0a",
                               logo="brandeis_logo.png",
                               configVars=configVars,
